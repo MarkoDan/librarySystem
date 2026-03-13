@@ -1,0 +1,54 @@
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container d-flex justify-content-between align-items-center">
+    <a class="navbar-brand m-0" [routerLink]="'/'">Library System</a>
+
+    <div class="d-flex align-items-center gap-3">
+      <a
+        class="nav-link text-white p-0"
+        *ngFor="let item of menuItems"
+        [routerLink]="item.path"
+        routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+      >
+        {{ item.label }}
+      </a>
+
+      <a
+        *ngIf="isAdmin"
+        class="nav-link text-white p-0"
+        [routerLink]="'/admin'"
+        routerLinkActive="active"
+      >
+        Admin Panel
+      </a>
+
+      <ng-container *ngIf="!isLoggedIn; else loggedInBlock">
+        <a
+          class="nav-link text-white p-0"
+          [routerLink]="'/login'"
+          routerLinkActive="active"
+        >
+          Login
+        </a>
+
+        <a
+          class="nav-link text-white p-0"
+          [routerLink]="'/register'"
+          routerLinkActive="active"
+        >
+          Register
+        </a>
+      </ng-container>
+
+      <ng-template #loggedInBlock>
+        <span class="navbar-text text-white">
+          Welcome{{ currentUser?.fullName ? ', ' + currentUser?.fullName : '' }}
+        </span>
+
+        <button class="btn btn-outline-light btn-sm" (click)="logout()">
+          Logout
+        </button>
+      </ng-template>
+    </div>
+  </div>
+</nav>

@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LoanIt · API Reference</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;600;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #07080d;
+    --surface: #0d0f18;
+    --surface2: #12151f;
+    --border: #1a1e2e;
+    --border-bright: #252a3d;
+    --text: #c8d0e7;
+    --muted: #4a5170;
+    --accent: #4f8ef7;
+    --green: #3ecf8e;
+    --red: #f25f5c;
+    --yellow: #f7c948;
+    --purple: #a78bfa;
+    --cyan: #22d3ee;
+    --orange: #fb923c;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* LAYOUT */
+  #app { display: flex; min-height: 100vh; }
+
+  /* SIDEBAR */
+  #sidebar {
+    width: 260px;
+    flex-shrink: 0;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-bright) transparent;
+  }
+  #sidebar::-webkit-scrollbar { width: 4px; }
+  #sidebar::-webkit-scrollbar-track { background: transparent; }
+  #sidebar::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+
+  .sidebar-header {
+    padding: 1.5rem 1.25rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    letter-spacing: -0.02em;
+  }
+  .sidebar-header p { color: var(--muted); font-size: 0.7rem; margin-top: 3px; }
+
+  .sidebar-search {
+    padding: 0.75rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-search input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border-bright);
+    border-radius: 3px;
+    color: var(--text);
+    font-family: inherit;
+    font-size: 0.75rem;
+    padding: 0.4rem 0.6rem;
+    outline: none;
+  }
+  .sidebar-search input:focus { border-color: var(--accent); }
+  .sidebar-search input::placeholder { color: var(--muted); }
+
+  .sidebar-group { padding: 0.5rem 0; }
+  .sidebar-group-title {
+    padding: 0.4rem 1.25rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .sidebar-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3rem 1.25rem;
+    cursor: pointer;
+    color: var(--muted);
+    font-size: 0.75rem;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+  .sidebar-item:hover { color: var(--text); background: var(--surface2); }
+  .sidebar-item.active {
+    color: var(--accent);
+    border-left-color: var(--accent);
+    background: rgba(79,142,247,0.06);
+  }
+  .sidebar-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+  .method-count {
+    margin-left: auto;
+    font-size: 0.6rem;
+    background: var(--border-bright);
+    padding: 1px 5px;
+    border-radius: 2px;
+    color: var(--muted);
+  }
+
+  /* MAIN */
+  #main {
+    flex: 1;
+    overflow-y: auto;
+    padding: 2rem 2.5rem 4rem;
+    max-width: 900px;
+  }
+
+  .page-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    color: #f1f5f9;
+    letter-spacing: -0.03em;
+    margin-bottom: 0.3rem;
+  }
+  .page-sub { color: var(--muted); font-size: 0.75rem; margin-bottom: 2.5rem; }
+
+  /* SECTION */
+  .section { margin-bottom: 3rem; }
+  .section-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #f1f5f9;
+    margin-bottom: 1.25rem;
+    padding-bottom: 0.6rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  .section-icon { font-size: 1rem; }
+
+  /* DTO CARD */
+  .dto-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    margin-bottom: 1.25rem;
+    overflow: hidden;
+  }
+  .dto-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.75rem 1rem;
+    cursor: pointer;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    user-select: none;
+  }
+  .dto-header:hover { background: #161926; }
+  .dto-name {
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    color: #e2e8f0;
+    font-size: 0.9rem;
+  }
+  .dto-type-badge {
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 2px 8px;
+    border-radius: 2px;
+  }
+  .badge-request { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .badge-response { background: rgba(62,207,142,0.15); color: var(--green); }
+  .badge-admin { background: rgba(247,201,72,0.15); color: var(--yellow); }
+
+  .dto-chevron { color: var(--muted); transition: transform 0.2s; font-size: 0.7rem; }
+  .dto-chevron.open { transform: rotate(180deg); }
+
+  .dto-body { padding: 1rem; display: none; }
+  .dto-body.open { display: block; }
+
+  /* ENDPOINT LINE */
+  .endpoint-line {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    padding-bottom: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  .method-badge {
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 2px;
+    letter-spacing: 0.05em;
+  }
+  .method-GET { background: rgba(62,207,142,0.15); color: var(--green); }
+  .method-POST { background: rgba(79,142,247,0.15); color: var(--accent); }
+  .method-PUT { background: rgba(247,201,72,0.15); color: var(--yellow); }
+  .method-PATCH { background: rgba(251,146,60,0.15); color: var(--orange); }
+  .method-DELETE { background: rgba(242,95,92,0.15); color: var(--red); }
+
+  .endpoint-url {
+    color: var(--cyan);
+    font-size: 0.78rem;
+  }
+  .role-badge {
+    margin-left: auto;
+    font-size: 0.6rem;
+    padding: 1px 6px;
+    border-radius: 2px;
+    font-weight: 600;
+  }
+  .role-admin { background: rgba(167,139,250,0.15); color: var(--purple); }
+  .role-user { background: rgba(62,207,142,0.1); color: var(--green); }
+  .role-anon { background: rgba(74,81,112,0.3); color: var(--muted); }
+
+  /* FIELDS TABLE */
+  .fields-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .fields-table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; }
+  .fields-table th {
+    text-align: left;
+    padding: 0.3rem 0.5rem;
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .fields-table td {
+    padding: 0.35rem 0.5rem;
+    font-size: 0.75rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  .fields-table tr:last-child td { border-bottom: none; }
+  .field-name { color: var(--cyan); font-weight: 600; }
+  .field-type { color: var(--purple); }
+  .field-required { color: var(--red); font-weight: 700; font-size: 0.65rem; }
+  .field-optional { color: var(--muted); font-size: 0.65rem; }
+  .field-note { color: var(--muted); font-size: 0.72rem; }
+
+  /* JSON BLOCK */
+  .json-label {
+    font-size: 0.65rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 0.4rem;
+    margin-top: 1rem;
+  }
+  .json-block {
+    background: #050508;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 0.75rem 1rem;
+    overflow-x: auto;
+    position: relative;
+  }
+  .json-block pre {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.72rem;
+    line-height: 1.7;
+    color: var(--text);
+    white-space: pre;
+  }
+  .copy-btn {
+    position: absolute;
+    top: 6px; right: 6px;
+    background: var(--border-bright);
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    font-size: 0.65rem;
+    padding: 2px 8px;
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { background: var(--accent); color: white; }
+
+  /* JSON syntax highlight */
+  .jk { color: var(--cyan); }        /* key */
+  .js { color: var(--green); }       /* string value */
+  .jn { color: var(--orange); }      /* number */
+  .jb { color: var(--purple); }      /* bool/null */
+  .jc { color: var(--muted); }       /* comment */
+
+  .hidden { display: none; }
+
+  /* scrollbar main */
+  #main::-webkit-scrollbar { width: 4px; }
+  #main::-webkit-scrollbar-track { background: transparent; }
+  #main::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 2px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="sidebar">
+    <div class="sidebar-header">
+      <h1>LoanIt API</h1>
+      <p>DTO &amp; Endpoint Reference</p>
+    </div>
+    <div class="sidebar-search">
+      <input type="text" id="search" placeholder="Search endpoints..." oninput="filterSections(this.value)"/>
+    </div>
+    <div id="nav-list"></div>
+  </nav>
+  <main id="main">
+    <div class="page-title">API Reference</div>
+    <div class="page-sub">All request &amp; response shapes · required / optional fields · example JSON</div>
+    <div id="content"></div>
+  </main>
+</div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+const SECTIONS = [
+  // ══════════════════════════════════════════════
+  {
+    id: "auth", label: "Auth", icon: "🔐", color: "#4f8ef7",
+    dtos: [
+      {
+        name: "Register", type: "request", role: "anon",
+        method: "POST", url: "/api/auth/register",
+        desc: "Create a new user account. Returns an AuthResponse WITHOUT a token — user must confirm email first.",
+        fields: [
+          { name: "fullName",    type: "string",   req: true,  note: "Display name" },
+          { name: "email",       type: "string",   req: true,  note: "Must be unique" },
+          { name: "username",    type: "string",   req: true,  note: "Must be unique" },
+          { name: "password",    type: "string",   req: true,  note: "Identity password rules apply" },
+          { name: "address",     type: "string",   req: true,  note: "Full address string" },
+          { name: "dateOfBirth", type: "DateTime", req: true,  note: "ISO 8601" },
+          { name: "latitude",    type: "double?",  req: false, note: "User location" },
+          { name: "longitude",   type: "double?",  req: false, note: "User location" },
+          { name: "gender",      type: "string?",  req: false, note: "" },
+          { name: "avatarUrl",   type: "string?",  req: false, note: "" },
+        ],
+        json: `{
+  "fullName":    "Jane Doe",
+  "email":       "jane@example.com",
+  "username":    "janedoe",
+  "password":    "SecurePass123!",
+  "address":     "Nørrebrogade 12, 2200 Copenhagen",
+  "dateOfBirth": "1995-06-15T00:00:00Z",
+  "latitude":    55.6867,
+  "longitude":   12.5701,
+  "gender":      "Female",   // optional
+  "avatarUrl":   "https://cdn.example.com/avatar.jpg"  // optional
+}`
+      },
+      {
+        name: "Login", type: "request", role: "anon",
+        method: "POST", url: "/api/auth/login",
+        desc: "Login with email + password. Returns JWT + refresh token.",
+        fields: [
+          { name: "email",    type: "string", req: true, note: "" },
+          { name: "password", type: "string", req: true, note: "" },
+        ],
+        json: `{
+  "email":    "jane@example.com",
+  "password": "SecurePass123!"
+}`
+      },
+      {
+        name: "RefreshToken", type: "request", role: "anon",
+        method: "POST", url: "/api/auth/refresh",
+        desc: "Exchange a valid refresh token for a new JWT + new refresh token.",
+        fields: [
+          { name: "refreshToken", type: "string", req: true, note: "Raw refresh token from previous login/refresh" },
+        ],
+        json: `{
+  "refreshToken": "base64encodedtoken..."
+}`
+      },
+      {
+        name: "ForgotPassword", type: "request", role: "anon",
+        method: "POST", url: "/api/auth/forgot-password",
+        desc: "Sends a reset link to the email. Always returns 200 (never reveals if email exists).",
+        fields: [
+          { name: "email", type: "string", req: true, note: "" },
+        ],
+        json: `{
+  "email": "jane@example.com"
+}`
+      },
+      {
+        name: "ResetPassword", type: "request", role: "anon",
+        method: "POST", url: "/api/auth/reset-password",
+        desc: "Reset password using token from email link.",
+        fields: [
+          { name: "email",       type: "string", req: true, note: "" },
+          { name: "token",       type: "string", req: true, note: "Token from email link" },
+          { name: "newPassword", type: "string", req: true, note: "" },
+        ],
+        json: `{
+  "email":       "jane@example.com",
+  "token":       "CfDJ8...",
+  "newPassword": "NewSecurePass456!"
+}`
+      },
+      {
+        name: "AuthResponse", type: "response", role: "anon",
+        method: "–", url: "Returned by login & refresh",
+        desc: "JWT access token, refresh token, and user summary.",
+        fields: [
+          { name: "token",            type: "string",   req: true, note: "JWT — empty string after register (before email confirm)" },
+          { name: "refreshToken",     type: "string",   req: true, note: "" },
+          { name: "userId",           type: "string",   req: true, note: "" },
+          { name: "fullName",         type: "string",   req: true, note: "" },
+          { name: "username",         type: "string",   req: true, note: "" },
+          { name: "email",            type: "string",   req: true, note: "" },
+          { name: "role",             type: "string",   req: true, note: "\"User\" or \"Admin\"" },
+          { name: "score",            type: "int",      req: true, note: "" },
+          { name: "unpaidFinesTotal", type: "decimal",  req: true, note: "" },
+          { name: "expiresAt",        type: "DateTime", req: true, note: "JWT expiry" },
+        ],
+        json: `{
+  "token":            "eyJhbGciOiJIUzI1NiIs...",
+  "refreshToken":     "base64encodedtoken...",
+  "userId":           "abc-123",
+  "fullName":         "Jane Doe",
+  "username":         "janedoe",
+  "email":            "jane@example.com",
+  "role":             "User",
+  "score":            100,
+  "unpaidFinesTotal": 0.00,
+  "expiresAt":        "2026-03-09T14:00:00Z"
+}`
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════
+  {
+    id: "users", label: "Users", icon: "👤", color: "#a78bfa",
+    dtos: [
+      {
+        name: "UpdateProfile", type: "request", role: "user",
+        method: "PUT", url: "/api/users/me",
+        desc: "Update own profile. All fields are optional — only send what you want to change.",
+        fields: [
+          { name: "fullName",  type: "string",  req: true,  note: "" },
+          { name: "userName",  type: "string",  req: true,  note: "Must be unique" },
+          { name: "address",   type: "string?", req: false, note: "" },
+          { name: "latitude",  type: "double?", req: false, note: "" },
+          { name: "longitude", type: "double?", req: false, note: "" },
+          { name: "gender",    type: "string?", req: false, note: "" },
+          { name: "avatarUrl", type: "string?", req: false, note: "" },
+        ],
+        json: `{
+  "fullName":  "Jane Smith",
+  "userName":  "janesmith",
+  "address":   "Vesterbrogade 5, 1620 Copenhagen",  // optional
+  "latitude":  55.6700,  // optional
+  "longitude": 12.5600,  // optional
+  "gender":    "Female", // optional
+  "avatarUrl": "https://cdn.example.com/new.jpg"    // optional
+}`
+      },
+      {
+        name: "DeleteAccount", type: "request", role: "user",
+        method: "DELETE", url: "/api/users/me",
+        desc: "Soft-delete own account. Requires password confirmation. Blocked if user has active loans.",
+        fields: [
+          { name: "password", type: "string", req: true, note: "Current password for confirmation" },
+        ],
+        json: `{
+  "password": "SecurePass123!"
+}`
+      },
+      {
+        name: "AdminScoreAdjust", type: "request", role: "admin",
+        method: "POST", url: "/api/users/{id}/adjust-score",
+        desc: "Manually adjust a user's score. Positive or negative.",
+        fields: [
+          { name: "pointsChanged", type: "int",    req: true, note: "Signed: e.g. +10 or -15" },
+          { name: "note",          type: "string", req: true, note: "Reason for adjustment" },
+        ],
+        json: `{
+  "pointsChanged": -10,
+  "note": "Repeated late returns without dispute"
+}`
+      },
+      {
+        name: "AdminEditUser", type: "request", role: "admin",
+        method: "PUT", url: "/api/users/{id}",
+        desc: "Admin edits any user field. All fields null = no change.",
+        fields: [
+          { name: "fullName",         type: "string?",  req: false, note: "" },
+          { name: "username",         type: "string?",  req: false, note: "" },
+          { name: "email",            type: "string?",  req: false, note: "" },
+          { name: "newPassword",      type: "string?",  req: false, note: "" },
+          { name: "address",          type: "string?",  req: false, note: "" },
+          { name: "gender",           type: "string?",  req: false, note: "" },
+          { name: "avatarUrl",        type: "string?",  req: false, note: "" },
+          { name: "latitude",         type: "double?",  req: false, note: "" },
+          { name: "longitude",        type: "double?",  req: false, note: "" },
+          { name: "isVerified",       type: "bool?",    req: false, note: "" },
+          { name: "role",             type: "string?",  req: false, note: "\"User\" or \"Admin\"" },
+          { name: "score",            type: "int?",     req: false, note: "" },
+          { name: "scoreNote",        type: "string?",  req: false, note: "Required if score is set" },
+          { name: "unpaidFinesTotal", type: "decimal?", req: false, note: "" },
+        ],
+        json: `{
+  "fullName":         "Jane Doe",       // optional
+  "username":         "janedoe",        // optional
+  "email":            "new@email.com",  // optional
+  "newPassword":      "Reset123!",      // optional
+  "role":             "Admin",          // optional — "User" | "Admin"
+  "isVerified":       true,             // optional
+  "score":            75,               // optional
+  "scoreNote":        "Manual reset after review",  // required if score set
+  "unpaidFinesTotal": 0.00              // optional
+}`
+      },
+      {
+        name: "UserProfile (Response)", type: "response", role: "user",
+        method: "GET", url: "/api/users/me",
+        desc: "Own profile returned after login or profile fetch.",
+        fields: [
+          { name: "id",               type: "string",   req: true, note: "" },
+          { name: "fullName",         type: "string",   req: true, note: "" },
+          { name: "username",         type: "string",   req: true, note: "" },
+          { name: "email",            type: "string",   req: true, note: "" },
+          { name: "address",          type: "string",   req: true, note: "" },
+          { name: "latitude",         type: "double?",  req: true, note: "" },
+          { name: "longitude",        type: "double?",  req: true, note: "" },
+          { name: "gender",           type: "string?",  req: true, note: "" },
+          { name: "dateOfBirth",      type: "DateTime", req: true, note: "" },
+          { name: "age",              type: "int",      req: true, note: "Calculated" },
+          { name: "avatarUrl",        type: "string?",  req: true, note: "" },
+          { name: "score",            type: "int",      req: true, note: "" },
+          { name: "unpaidFinesTotal", type: "decimal",  req: true, note: "" },
+          { name: "isVerified",       type: "bool",     req: true, note: "" },
+          { name: "borrowingStatus",  type: "string",   req: true, note: "\"Free\" | \"AdminApproval\" | \"Blocked\"" },
+          { name: "membershipDate",   type: "DateTime", req: true, note: "" },
+          { name: "createdAt",        type: "DateTime", req: true, note: "" },
+        ],
+        json: `{
+  "id":               "abc-123",
+  "fullName":         "Jane Doe",
+  "username":         "janedoe",
+  "email":            "jane@example.com",
+  "address":          "Nørrebrogade 12, 2200 Copenhagen",
+  "latitude":         55.6867,
+  "longitude":        12.5701,
+  "gender":           "Female",
+  "dateOfBirth":      "1995-06-15T00:00:00Z",
+  "age":              30,
+  "avatarUrl":        "https://cdn.example.com/avatar.jpg",
+  "score":            85,
+  "unpaidFinesTotal": 0.00,
+  "isVerified":       true,
+  "borrowingStatus":  "Free",
+  "membershipDate":   "2024-01-01T00:00:00Z",
+  "createdAt":        "2024-01-01T00:00:00Z"
+}`
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════
+  {
+    id: "items", label: "Items", icon: "📦", color: "#ec4899",
+    dtos: [
+      {
+        name: "CreateItem", type: "request", role: "user",
+        method: "POST", url: "/api/items",
+        desc: "List a new item. Goes into Pending status awaiting admin approval. If posted by Admin it gets auto-approved.",
+        fields: [
+          { name: "categoryId",          type: "int",      req: true,  note: "" },
+          { name: "title",               type: "string",   req: true,  note: "Max 100 chars" },
+          { name: "description",         type: "string",   req: true,  note: "Max 2000 chars" },
+          { name: "currentValue",        type: "decimal",  req: true,  note: "Used to calculate damage/lost fines" },
+          { name: "condition",           type: "int",      req: true,  note: "0=Excellent 1=Good 2=Fair" },
+          { name: "availableFrom",       type: "DateTime", req: true,  note: "" },
+          { name: "availableUntil",      type: "DateTime", req: true,  note: "" },
+          { name: "pickupAddress",       type: "string?",  req: false, note: "" },
+          { name: "pickupLatitude",      type: "double?",  req: false, note: "" },
+          { name: "pickupLongitude",     type: "double?",  req: false, note: "" },
+          { name: "minLoanDays",         type: "int?",     req: false, note: "Minimum borrowing period" },
+          { name: "requiresVerification",type: "bool",     req: false, note: "Default false — only verified users can borrow if true" },
+        ],
+        json: `{
+  "categoryId":           3,
+  "title":                "DeWalt Drill 18V",
+  "description":          "Cordless drill with 2 batteries and charger. Works perfectly.",
+  "currentValue":         1200.00,
+  "condition":            1,            // 0=Excellent 1=Good 2=Fair
+  "availableFrom":        "2026-03-15T00:00:00Z",
+  "availableUntil":       "2026-06-01T00:00:00Z",
+  "pickupAddress":        "Nørrebrogade 12, 2200 Copenhagen",  // optional
+  "pickupLatitude":       55.6867,   // optional
+  "pickupLongitude":      12.5701,   // optional
+  "minLoanDays":          2,         // optional
+  "requiresVerification": false      // optional, default false
+}`
+      },
+      {
+        name: "UpdateItem", type: "request", role: "user",
+        method: "PUT", url: "/api/items/{id}",
+        desc: "Update own item. After update item goes back to Pending (admin must re-approve).",
+        fields: [
+          { name: "categoryId",          type: "int?",     req: false, note: "" },
+          { name: "title",               type: "string",   req: true,  note: "" },
+          { name: "description",         type: "string",   req: true,  note: "" },
+          { name: "currentValue",        type: "decimal",  req: true,  note: "" },
+          { name: "condition",           type: "int",      req: true,  note: "0=Excellent 1=Good 2=Fair" },
+          { name: "availableFrom",       type: "DateTime?",req: false, note: "" },
+          { name: "availableUntil",      type: "DateTime?",req: false, note: "" },
+          { name: "pickupAddress",       type: "string",   req: true,  note: "" },
+          { name: "pickupLatitude",      type: "double",   req: true,  note: "" },
+          { name: "pickupLongitude",     type: "double",   req: true,  note: "" },
+          { name: "minLoanDays",         type: "int?",     req: false, note: "" },
+          { name: "requiresVerification",type: "bool",     req: true,  note: "" },
+          { name: "isActive",            type: "bool",     req: true,  note: "Set false to temporarily hide from browse" },
+        ],
+        json: `{
+  "categoryId":           3,
+  "title":                "DeWalt Drill 18V (updated)",
+  "description":          "Now includes 3 batteries.",
+  "currentValue":         1300.00,
+  "condition":            0,
+  "availableFrom":        "2026-04-01T00:00:00Z",
+  "availableUntil":       "2026-08-01T00:00:00Z",
+  "pickupAddress":        "Nørrebrogade 12, 2200 Copenhagen",
+  "pickupLatitude":       55.6867,
+  "pickupLongitude":      12.5701,
+  "minLoanDays":          1,
+  "requiresVerification": false,
+  "isActive":             true
+}`
+      },
+      {
+        name: "AdminItemDecision", type: "request", role: "admin",
+        method: "POST", url: "/api/items/admin/{id}/decide",
+        desc: "Approve or reject a pending item listing.",
+        fields: [
+          { name: "isApproved", type: "bool",    req: true,  note: "" },
+          { name: "adminNote",  type: "string?", req: false, note: "Required if rejected" },
+        ],
+        json: `// Approve:
+{
+  "isApproved": true
+}
+
+// Reject:
+{
+  "isApproved": false,
+  "adminNote":  "Photos are blurry, please resubmit with clearer images."
+}`
+      },
+      {
+        name: "AdminItemStatus", type: "request", role: "admin",
+        method: "PATCH", url: "/api/items/admin/{id}/status",
+        desc: "Directly set an item's status.",
+        fields: [
+          { name: "status",    type: "string",  req: true,  note: "\"Pending\" | \"Approved\" | \"Rejected\"" },
+          { name: "adminNote", type: "string?", req: false, note: "" },
+        ],
+        json: `{
+  "status":    "Rejected",
+  "adminNote": "Item violates lending policy."
+}`
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════
+  {
+    id: "loans", label: "Loans", icon: "🤝", color: "#f7c948",
+    dtos: [
+      {
+        name: "CreateLoan", type: "request", role: "user",
+        method: "POST", url: "/api/loans",
+        desc: "Request to borrow an item. If borrower score 20–50 → goes to AdminPending queue. If score ≥ 51 → goes directly to owner.",
+        fields: [
+          { name: "itemId",    type: "int",      req: true, note: "" },
+          { name: "startDate", type: "DateTime", req: true, note: "" },
+          { name: "endDate",   type: "DateTime", req: true, note: "Cannot exceed item.availableUntil" },
+        ],
+        json: `{
+  "itemId":    42,
+  "startDate": "2026-03-20T00:00:00Z",
+  "endDate":   "2026-03-27T00:00:00Z"
+}`
+      },
+      {
+        name: "LoanDecision (Owner / Admin)", type: "request", role: "user",
+        method: "POST", url: "/api/loans/{id}/decide  ·  /api/loans/admin/{id}/decide",
+        desc: "Owner approves or rejects a loan request. Admin uses the same DTO for the low-score queue.",
+        fields: [
+          { name: "isApproved",   type: "bool",    req: true,  note: "" },
+          { name: "decisionNote", type: "string?", req: false, note: "" },
+        ],
+        json: `// Approve:
+{
+  "isApproved":   true,
+  "decisionNote": "Welcome! Please pick up Tuesday afternoon."
+}
+
+// Reject:
+{
+  "isApproved":   false,
+  "decisionNote": "Sorry, item already reserved."
+}`
+      },
+      {
+        name: "CancelLoan", type: "request", role: "user",
+        method: "POST", url: "/api/loans/{id}/cancel",
+        desc: "Borrower cancels their own pending or approved loan before pickup.",
+        fields: [
+          { name: "reason", type: "string?", req: false, note: "" },
+        ],
+        json: `{
+  "reason": "Plans changed, won't need it anymore."  // optional
+}`
+      },
+      {
+        name: "RequestExtension", type: "request", role: "user",
+        method: "POST", url: "/api/loans/{id}/request-extension",
+        desc: "Borrower requests to extend the loan end date.",
+        fields: [
+          { name: "requestedExtensionDate", type: "DateTime", req: true, note: "New desired end date" },
+        ],
+        json: `{
+  "requestedExtensionDate": "2026-04-03T00:00:00Z"
+}`
+      },
+      {
+        name: "ExtensionDecision (Owner)", type: "request", role: "user",
+        method: "POST", url: "/api/loans/{id}/decide-extension",
+        desc: "Owner approves or rejects an extension request.",
+        fields: [
+          { name: "isApproved", type: "bool", req: true, note: "" },
+        ],
+        json: `{
+  "isApproved": true
+}`
+      },
+      {
+        name: "LoanDetail (Response)", type: "response", role: "user",
+        method: "GET", url: "/api/loans/{id}",
+        desc: "Full loan detail shown on the loan page.",
+        fields: [
+          { name: "id",                     type: "int",      req: true, note: "" },
+          { name: "startDate",              type: "DateTime", req: true, note: "" },
+          { name: "endDate",                type: "DateTime", req: true, note: "" },
+          { name: "actualReturnDate",       type: "DateTime?",req: true, note: "Set when item is returned" },
+          { name: "status",                 type: "string",   req: true, note: "Pending|AdminPending|Approved|Active|Returned|Late|Rejected|Cancelled" },
+          { name: "snapshotCondition",      type: "string",   req: true, note: "Item condition frozen at loan start" },
+          { name: "decisionNote",           type: "string?",  req: true, note: "" },
+          { name: "requestedExtensionDate", type: "DateTime?",req: true, note: "" },
+          { name: "extensionRequestStatus", type: "string?",  req: true, note: "Pending|Approved|Rejected" },
+          { name: "item",                   type: "ItemSummaryDTO",  req: true, note: "" },
+          { name: "owner",                  type: "UserSummaryDTO",  req: true, note: "" },
+          { name: "borrower",               type: "UserSummaryDTO",  req: true, note: "" },
+          { name: "snapshotPhotos",         type: "array",    req: true, note: "" },
+          { name: "fines",                  type: "array",    req: true, note: "" },
+          { name: "hasOpenDispute",         type: "bool",     req: true, note: "" },
+          { name: "daysOverdue",            type: "int?",     req: true, note: "null if not late" },
+          { name: "hasUnreadMessages",      type: "bool",     req: true, note: "" },
+        ],
+        json: `{
+  "id":                     17,
+  "startDate":              "2026-03-20T00:00:00Z",
+  "endDate":                "2026-03-27T00:00:00Z",
+  "actualReturnDate":       null,
+  "status":                 "Active",
+  "snapshotCondition":      "Good",
+  "decisionNote":           "Enjoy!",
+  "requestedExtensionDate": null,
+  "extensionRequestStatus": null,
+  "item":    { "id": 42, "title": "DeWalt Drill 18V", ... },
+  "owner":   { "id": "xyz", "username": "toolowner", ... },
+  "borrower":{ "id": "abc", "username": "janedoe", ... },
+  "snapshotPhotos": [{ "id": 1, "photoUrl": "...", "displayOrder": 0 }],
+  "fines":          [],
+  "hasOpenDispute": false,
+  "daysOverdue":    null,
+  "hasUnreadMessages": false
+}`
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════
+  {
+    id: "fines", label: "Fines", icon: "💸", color: "#f25f5c",
+    dtos: [
+      {
+        name: "PayFine", type: "request", role: "user",
+        method: "POST", url: "/api/fines/pay",
+        desc: "User submits proof of payment. Fine moves to PendingVerification status.",
+        fields: [
+          { name: "fineId",              type: "int",    req: true, note: "" },
+          { name: "paymentProofImageUrl",type: "string", req: true, note: "URL of the proof image" },
+          { name: "paymentDescription",  type: "string", req: true, note: "Reference number or description" },
+        ],
+        json: `{
+  "fineId":               7,
+  "paymentProofImageUrl": "https://cdn.example.com/receipt.jpg",
+  "paymentDescription":   "MobilePay ref: 87654321"
+}`
+      },
+      {
+        name: "AdminIssueFine", type: "request", role: "admin",
+        method: "POST", url: "/api/fines/admin/issue",
+        desc: "Admin manually issues a custom fine to a user.",
+        fields: [
+          { name: "userId", type: "string",  req: true,  note: "" },
+          { name: "loanId", type: "int?",    req: false, note: "Link to a loan if applicable" },
+          { name: "amount", type: "decimal", req: true,  note: "" },
+          { name: "reason", type: "string",  req: true,  note: "" },
+        ],
+        json: `{
+  "userId": "abc-123",
+  "loanId": 17,        // optional
+  "amount": 250.00,
+  "reason": "Item returned with missing accessories"
+}`
+      },
+      {
+        name: "AdminUpdateFine", type: "request", role: "admin",
+        method: "PUT", url: "/api/fines/admin/{fineId}",
+        desc: "Admin updates an existing fine's amount, reason, or status.",
+        fields: [
+          { name: "amount", type: "decimal?", req: false, note: "" },
+          { name: "reason", type: "string?",  req: false, note: "" },
+          { name: "status", type: "int?",     req: false, note: "0=Unpaid 1=PendingVerification 2=Paid 3=Rejected 4=Waived" },
+        ],
+        json: `{
+  "amount": 150.00,   // optional
+  "reason": "Revised after review",  // optional
+  "status": 4         // optional — 4 = Waived
+}`
+      },
+      {
+        name: "AdminFineVerification", type: "request", role: "admin",
+        method: "POST", url: "/api/fines/admin/confirm-payment",
+        desc: "Admin confirms or rejects a user's payment proof.",
+        fields: [
+          { name: "fineId",          type: "int",     req: true,  note: "" },
+          { name: "isApproved",      type: "bool",    req: true,  note: "" },
+          { name: "rejectionReason", type: "string?", req: false, note: "Required if isApproved = false" },
+        ],
+        json: `// Approve payment:
+{
+  "fineId":     7,
+  "isApproved": true
+}
+
+// Reject payment:
+{
+  "fineId":          7,
+  "isApproved":      false,
+  "rejectionReason": "Receipt image is unreadable. Please resubmit."
+}`
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════
+  {
+    id: "disputes", label: "Disputes", icon: "⚖️", color: "#3ecf8e",
+    dtos: [
+      {
+        name: "CreateDispute", type: "request", role: "user",
+        method: "POST", url: "/api/disputes",
+        desc: "File a dispute on an active, returned, or late loan. Other party has 72h to respond.",
+        fields: [
+          { name: "loanId",      type: "int",    req: true, note: "" },
+          { name: "filedAs",     type: "string", req: true, note: "\"AsOwner\" | \"AsBorrower\"" },
+          { name: "description", type: "string", req: true, note: "Why you are filing the dispute" },
+        ],
+        json: `{
+  "loanId":      17,
+  "filedAs":     "AsOwner",
+  "description": "Item returned with a large crack on the casing. This was not present before the loan."
+}`
+      },
+      {
+        name: "DisputeResponse (Other party)", type: "request", role: "user",
+        method: "POST", url: "/api/disputes/{id}/respond",
+        desc: "Other party submits their side within the 72-hour window.",
+        fields: [
+          { name: "responseDescription", type: "string", req: true, note: "Your counter-explanation" },
+        ],
+        json: `{
+  "responseDescription": "The crack was already there when I picked it up. Please check the snapshot photos."
+}`
+      },
+      {
+        name: "AddDisputePhoto", type: "request", role: "user",
+        method: "POST", url: "/api/disputes/{id}/photos",
+        desc: "Upload evidence photo. Both parties can upload. Photo must be uploaded separately before/after the dispute is filed.",
+        fields: [
+          { name: "photoUrl", type: "string",  req: true,  note: "URL of uploaded image" },
+          { name: "caption",  type: "string?", req: false, note: "e.g. 'Scratches on front panel'" },
+        ],
+        json: `{
+  "photoUrl": "https://cdn.example.com/crack.jpg",
+  "caption":  "Large crack on the left side of the casing"  // optional
+}`
+      },
+      {
+        name: "AdminVerdict", type: "request", role: "admin",
+        method: "POST", url: "/api/disputes/admin/{id}/verdict",
+        desc: "Admin issues final verdict. Automatically triggers fine if OwnerFavored or PartialDamage.",
+        fields: [
+          { name: "verdict",          type: "string",   req: true,  note: "\"OwnerFavored\" | \"BorrowerFavored\" | \"PartialDamage\" | \"Inconclusive\"" },
+          { name: "customFineAmount", type: "decimal?", req: false, note: "Required if verdict = PartialDamage" },
+          { name: "adminNote",        type: "string",   req: true,  note: "" },
+        ],
+        json: `// Owner favored (full damage fine issued automatically):
+{
+  "verdict":   "OwnerFavored",
+  "adminNote": "Evidence clearly shows post-loan damage."
+}
+
+// Partial damage:
+{
+  "verdict":          "PartialDamage",
+  "customFineAmount": 300.00,
+  "adminNote":        "Minor damage, partial fine applied."
+}
+
+// Inconclusive:
+{
+  "verdict":   "Inconclusive",
+  "adminNote": "Insufficient evidence from both sides."
+}`
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════
+  {
+    id: "appeals", label: "Appeals", icon: "📣", color: "#22d3ee",
+    dtos: [
+      {
+        name: "CreateScoreAppeal", type: "request", role: "user",
+        method: "POST", url: "/api/appeals/score",
+        desc: "User with score < 20 can appeal to get their score restored. Only one pending appeal at a time.",
+        fields: [
+          { name: "message", type: "string", req: true, note: "Explanation / apology" },
+        ],
+        json: `{
+  "message": "I had a family emergency that caused the late return. I understand the rules and promise it won't happen again."
+}`
+      },
+      {
+        name: "CreateFineAppeal", type: "request", role: "user",
+        method: "POST", url: "/api/appeals/fine",
+        desc: "Appeal a specific fine. Fine must be Unpaid or PendingVerification (not Paid or Waived).",
+        fields: [
+          { name: "fineId",  type: "int",    req: true, note: "" },
+          { name: "message", type: "string", req: true, note: "" },
+        ],
+        json: `{
+  "fineId":  7,
+  "message": "The damage was pre-existing. I have photos showing the crack was already there at pickup."
+}`
+      },
+      {
+        name: "AdminScoreAppealDecision", type: "request", role: "admin",
+        method: "POST", url: "/api/appeals/admin/{id}/decide/score",
+        desc: "Admin approves or rejects a score appeal. Score defaults to 20 if no newScore provided.",
+        fields: [
+          { name: "isApproved", type: "bool",    req: true,  note: "" },
+          { name: "adminNote",  type: "string?", req: false, note: "Required if rejected" },
+          { name: "newScore",   type: "int?",    req: false, note: "1–100. Defaults to 20 if approved and omitted" },
+        ],
+        json: `// Approve with custom score:
+{
+  "isApproved": true,
+  "adminNote":  "Appeal accepted.",
+  "newScore":   40
+}
+
+// Approve with default score (20):
+{
+  "isApproved": true
+}
+
+// Reject:
+{
+  "isApproved": false,
+  "adminNote":  "Pattern of repeated late returns. Appeal denied."
+}`
+      },
+      {
+        name: "AdminFineAppealDecision", type: "request", role: "admin",
+        method: "POST", url: "/api/appeals/admin/{id}/decide/fine",
+        desc: "Admin resolves a fine appeal with a specific resolution type.",
+        fields: [
+          { name: "isApproved",      type: "bool",    req: true,  note: "" },
+          { name: "adminNote",       type: "string?", req: false, note: "Required if rejected" },
+          { name: "resolution",      type: "string?", req: false, note: "Required if approved: \"Waive\" | \"HalfDamage\" | \"FullLost\" | \"Custom\"" },
+          { name: "customFineAmount",type: "decimal?",req: false, note: "Required if resolution = Custom" },
+        ],
+        json: `// Waive the fine entirely:
+{
+  "isApproved": true,
+  "resolution": "Waive",
+  "adminNote":  "Pre-existing damage confirmed."
+}
+
+// Custom amount:
+{
+  "isApproved":       true,
+  "resolution":       "Custom",
+  "customFineAmount": 150.00,
+  "adminNote":        "Partial fault on both sides."
+}
+
+// Reject:
+{
+  "isApproved": false,
+  "adminNote":  "Evidence does not support the claim."
+}`
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════
+  {
+    id: "reviews", label: "Reviews", icon: "⭐", color: "#fb923c",
+    dtos: [
+      {
+        name: "CreateItemReview", type: "request", role: "user",
+        method: "POST", url: "/api/reviews/items",
+        desc: "Leave a review for a borrowed item. Loan must be Returned or Late. One review per loan. Admin can skip loanId.",
+        fields: [
+          { name: "loanId",  type: "int?",    req: false, note: "Required for regular users. Optional for admin" },
+          { name: "itemId",  type: "int",     req: false, note: "Required for admin reviews (auto-resolved from loan for users)" },
+          { name: "rating",  type: "int",     req: true,  note: "1–5 stars" },
+          { name: "comment", type: "string?", req: false, note: "" },
+        ],
+        json: `// Regular user:
+{
+  "loanId":  17,
+  "rating":  5,
+  "comment": "Drill worked perfectly. Owner was very helpful!"
+}
+
+// Admin:
+{
+  "itemId":  42,
+  "rating":  4,
+  "comment": "Good condition overall."
+}`
+      },
+      {
+        name: "CreateUserReview", type: "request", role: "user",
+        method: "POST", url: "/api/reviews/users",
+        desc: "Leave a review for the other party after a completed loan. One review per loan per reviewer.",
+        fields: [
+          { name: "loanId",        type: "int?",    req: false, note: "Required for regular users" },
+          { name: "reviewedUserId",type: "string",  req: true,  note: "" },
+          { name: "rating",        type: "int",     req: true,  note: "1–5 stars" },
+          { name: "comment",       type: "string?", req: false, note: "" },
+        ],
+        json: `{
+  "loanId":         17,
+  "reviewedUserId": "xyz-456",
+  "rating":         5,
+  "comment":        "Super easy to deal with, highly recommend!"
+}`
+      },
+      {
+        name: "EditReview (Admin only)", type: "request", role: "admin",
+        method: "PUT", url: "/api/reviews/items/{id}  ·  /api/reviews/users/{id}",
+        desc: "Admin can edit only admin-created reviews.",
+        fields: [
+          { name: "rating",  type: "int",     req: true,  note: "1–5" },
+          { name: "comment", type: "string?", req: false, note: "" },
+        ],
+        json: `{
+  "rating":  3,
+  "comment": "Updated after re-evaluation."
+}`
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════
+  {
+    id: "verification", label: "Verification", icon: "🪪", color: "#0ea5e9",
+    dtos: [
+      {
+        name: "CreateVerificationRequest", type: "request", role: "user",
+        method: "POST", url: "/api/verification",
+        desc: "Submit a government ID for identity verification. Only one pending request at a time. Admins are blocked from this endpoint.",
+        fields: [
+          { name: "documentUrl",  type: "string", req: true, note: "URL to the uploaded ID image" },
+          { name: "documentType", type: "string", req: true, note: "\"Passport\" | \"NationalId\" | \"DrivingLicense\"" },
+        ],
+        json: `{
+  "documentUrl":  "https://cdn.example.com/passport-scan.jpg",
+  "documentType": "Passport"
+}`
+      },
+      {
+        name: "AdminVerificationDecision", type: "request", role: "admin",
+        method: "POST", url: "/api/verification/admin/{id}/decide",
+        desc: "Approve or reject a verification request. Approval sets user.isVerified = true.",
+        fields: [
+          { name: "isApproved", type: "bool",    req: true,  note: "" },
+          { name: "adminNote",  type: "string?", req: false, note: "Required if rejected" },
+        ],
+        json: `// Approve:
+{
+  "isApproved": true
+}
+
+// Reject:
+{
+  "isApproved": false,
+  "adminNote":  "Document is expired. Please submit a valid ID."
+}`
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════
+  {
+    id: "categories", label: "Categories", icon: "🏷️", color: "#6366f1",
+    dtos: [
+      {
+        name: "CreateCategory", type: "request", role: "admin",
+        method: "POST", url: "/api/categories",
+        desc: "Create a new item category.",
+        fields: [
+          { name: "name", type: "string",  req: true,  note: "Must be unique" },
+          { name: "icon", type: "string?", req: false, note: "Emoji or icon identifier" },
+        ],
+        json: `{
+  "name": "Power Tools",
+  "icon": "🔧"   // optional
+}`
+      },
+      {
+        name: "UpdateCategory", type: "request", role: "admin",
+        method: "PUT", url: "/api/categories/{id}",
+        desc: "Update an existing category.",
+        fields: [
+          { name: "name",     type: "string",  req: true, note: "" },
+          { name: "icon",     type: "string?", req: false, note: "" },
+          { name: "isActive", type: "bool",    req: true, note: "false = hidden from users" },
+        ],
+        json: `{
+  "name":     "Power Tools",
+  "icon":     "⚡",
+  "isActive": true
+}`
+      },
+    ]
+  },
+
+  // ══════════════════════════════════════════════
+  {
+    id: "messages", label: "Messaging", icon: "💬", color: "#22d3ee",
+    dtos: [
+      {
+        name: "SendLoanMessage", type: "request", role: "user",
+        method: "POST", url: "/api/messages/loan",
+        desc: "Send a message in a loan chat thread. Both owner and borrower can message.",
+        fields: [
+          { name: "loanId",  type: "int",    req: true, note: "" },
+          { name: "content", type: "string", req: true, note: "" },
+        ],
+        json: `{
+  "loanId":  17,
+  "content": "Hi! Can I pick it up on Saturday morning?"
+}`
+      },
+      {
+        name: "SendDirectMessage", type: "request", role: "user",
+        method: "POST", url: "/api/messages/direct",
+        desc: "Send a DM. Conversation is created automatically if it doesn't exist. Lookup by username or email.",
+        fields: [
+          { name: "recipientUsernameOrEmail", type: "string", req: true, note: "Username or email of recipient" },
+          { name: "content",                  type: "string", req: true, note: "" },
+        ],
+        json: `{
+  "recipientUsernameOrEmail": "toolowner",
+  "content": "Hey, is your drill still available next week?"
+}`
+      },
+      {
+        name: "CreateSupportThread", type: "request", role: "user",
+        method: "POST", url: "/api/support",
+        desc: "Open a new support thread with an initial message.",
+        fields: [
+          { name: "initialMessage", type: "string", req: true, note: "" },
+        ],
+        json: `{
+  "initialMessage": "I have a dispute that wasn't resolved correctly. Can an admin review it?"
+}`
+      },
+      {
+        name: "SendSupportMessage", type: "request", role: "user",
+        method: "POST", url: "/api/support/messages",
+        desc: "Send a message in an existing support thread.",
+        fields: [
+          { name: "supportThreadId", type: "int",    req: true, note: "" },
+          { name: "content",         type: "string", req: true, note: "" },
+        ],
+        json: `{
+  "supportThreadId": 5,
+  "content": "Here is the additional evidence you requested."
+}`
+      },
+      {
+        name: "BlockUser", type: "request", role: "user",
+        method: "POST", url: "/api/blocks",
+        desc: "Block a user. Admins cannot be blocked. Blocks messaging in both directions.",
+        fields: [
+          { name: "blockedUserId", type: "string", req: true, note: "User ID to block" },
+        ],
+        json: `{
+  "blockedUserId": "xyz-456"
+}`
+      },
+    ]
+  },
+];
+
+// ─── RENDER ──────────────────────────────────────────────────────────────────
+function highlight(json) {
+  return json
+    .replace(/("[\w]+")\s*:/g, '<span class="jk">$1</span>:')
+    .replace(/:\s*("(?:[^"\\]|\\.)*")/g, ': <span class="js">$1</span>')
+    .replace(/:\s*(\d+\.?\d*)/g, ': <span class="jn">$1</span>')
+    .replace(/:\s*(true|false|null)/g, ': <span class="jb">$1</span>')
+    .replace(/(\/\/[^\n]*)/g, '<span class="jc">$1</span>');
+}
+
+function badge(type) {
+  if (type === "request") return '<span class="dto-type-badge badge-request">REQUEST</span>';
+  if (type === "response") return '<span class="dto-type-badge badge-response">RESPONSE</span>';
+  return '<span class="dto-type-badge badge-admin">ADMIN</span>';
+}
+
+function methodBadge(method) {
+  const m = method.split(' ')[0];
+  if (!['GET','POST','PUT','PATCH','DELETE'].includes(m)) return `<span style="color:var(--muted);font-size:0.7rem">${method}</span>`;
+  return `<span class="method-badge method-${m}">${m}</span>`;
+}
+
+function roleBadge(role) {
+  if (role === "admin") return '<span class="role-badge role-admin">Admin only</span>';
+  if (role === "anon") return '<span class="role-badge role-anon">Public</span>';
+  return '<span class="role-badge role-user">Authenticated</span>';
+}
+
+function buildNav() {
+  const nav = document.getElementById('nav-list');
+  nav.innerHTML = SECTIONS.map(s => `
+    <div class="sidebar-group">
+      <div class="sidebar-group-title">${s.label}</div>
+      <div class="sidebar-item" data-target="${s.id}" onclick="scrollTo('${s.id}')">
+        <span class="sidebar-dot" style="background:${s.color}"></span>
+        ${s.label}
+        <span class="method-count">${s.dtos.length}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function buildContent() {
+  const content = document.getElementById('content');
+  content.innerHTML = SECTIONS.map(s => `
+    <div class="section" id="section-${s.id}" data-section="${s.id}">
+      <div class="section-title">
+        <span class="section-icon">${s.icon}</span>
+        ${s.label}
+      </div>
+      ${s.dtos.map((dto, i) => `
+        <div class="dto-card">
+          <div class="dto-header" onclick="toggleDto('${s.id}-${i}')">
+            <span class="dto-name">${dto.name}</span>
+            <div style="display:flex;align-items:center;gap:0.5rem">
+              ${badge(dto.type)}
+              <span class="dto-chevron" id="chev-${s.id}-${i}">▼</span>
+            </div>
+          </div>
+          <div class="dto-body" id="body-${s.id}-${i}">
+            <div class="endpoint-line">
+              ${methodBadge(dto.method)}
+              <span class="endpoint-url">${dto.url}</span>
+              ${roleBadge(dto.role)}
+            </div>
+            <p style="color:var(--muted);font-size:0.78rem;margin-bottom:0.75rem">${dto.desc}</p>
+            ${dto.fields.length ? `
+            <div class="fields-label">Fields</div>
+            <table class="fields-table">
+              <thead><tr>
+                <th>Field</th><th>Type</th><th>Required</th><th>Notes</th>
+              </tr></thead>
+              <tbody>
+                ${dto.fields.map(f => `
+                  <tr>
+                    <td class="field-name">${f.name}</td>
+                    <td class="field-type">${f.type}</td>
+                    <td>${f.req ? '<span class="field-required">✦ required</span>' : '<span class="field-optional">optional</span>'}</td>
+                    <td class="field-note">${f.note}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>` : ''}
+            <div class="json-label">Example JSON</div>
+            <div class="json-block">
+              <button class="copy-btn" onclick="copyJson(this)">copy</button>
+              <pre>${highlight(dto.json)}</pre>
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+  `).join('');
+}
+
+function toggleDto(id) {
+  const body = document.getElementById('body-' + id);
+  const chev = document.getElementById('chev-' + id);
+  const open = body.classList.toggle('open');
+  chev.classList.toggle('open', open);
+}
+
+function scrollTo(id) {
+  document.getElementById('section-' + id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+  document.querySelector(`[data-target="${id}"]`)?.classList.add('active');
+}
+
+function copyJson(btn) {
+  const pre = btn.nextElementSibling;
+  navigator.clipboard.writeText(pre.textContent).then(() => {
+    btn.textContent = 'copied!';
+    setTimeout(() => btn.textContent = 'copy', 1500);
+  });
+}
+
+function filterSections(query) {
+  const q = query.toLowerCase();
+  SECTIONS.forEach(s => {
+    const section = document.getElementById('section-' + s.id);
+    const navItem = document.querySelector(`[data-target="${s.id}"]`);
+    if (!q) {
+      section.classList.remove('hidden');
+      navItem?.classList.remove('hidden');
+      return;
+    }
+    const match = s.label.toLowerCase().includes(q) ||
+      s.dtos.some(d => d.name.toLowerCase().includes(q) || d.url.toLowerCase().includes(q));
+    section.classList.toggle('hidden', !match);
+    navItem?.classList.toggle('hidden', !match);
+  });
+}
+
+// Intersection observer to highlight active nav item on scroll
+function setupScrollSpy() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.dataset.section;
+        document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active'));
+        document.querySelector(`[data-target="${id}"]`)?.classList.add('active');
+      }
+    });
+  }, { threshold: 0.2 });
+  document.querySelectorAll('[data-section]').forEach(el => observer.observe(el));
+}
+
+buildNav();
+buildContent();
+setupScrollSpy();
+</script>
+</body>
+</html>
